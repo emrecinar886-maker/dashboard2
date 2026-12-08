@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dashboard.rip — One Step Ahead of The Game</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            pureBlack: '#000000',
+            offBlack: '#050505',
+            glassBg: 'rgba(255, 255, 255, 0.03)',
+            glassHover: 'rgba(255, 255, 255, 0.06)',
+            glassBorder: 'rgba(255, 255, 255, 0.08)',
+          },
+          animation: {
+            'pulse-slow': 'pulse 3.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 6s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-pure: #000000;
+      --text-main: #ffffff;
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      body, a, button, .interactive {
+        cursor: none !important;
+      }
+    }
+
+    #cursor-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 6px;
+      height: 6px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s ease, height 0.2s ease, opacity 0.2s ease;
+    }
+
+    #cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background-color: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(2px);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                  height 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                  background-color 0.35s ease,
+                  border-color 0.35s ease;
+    }
+
+    body.cursor-hover #cursor-ring {
+      width: 58px;
+      height: 58px;
+      background-color: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.85);
+    }
+
+    body.cursor-hover #cursor-dot {
+      width: 4px;
+      height: 4px;
+      opacity: 0.7;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      #cursor-dot, #cursor-ring {
+        display: none !important;
+      }
+    }
+
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .ambient-glow {
+      position: absolute;
+      width: 650px;
+      height: 650px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.015) 45%, rgba(0, 0, 0, 0) 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(50px);
+      z-index: 0;
+    }
+
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.012) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: all 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .glass-panel:hover {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.025) 100%);
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateY(-6px);
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.95), 0 0 35px rgba(255, 255, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .text-gradient-white {
+      background: linear-gradient(180deg, #FFFFFF 0%, #E5E7EB 55%, #6B7280 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px) scale(0.98);
+      filter: blur(6px);
+      transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                  filter 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform, filter;
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    .delay-100 { transition-delay: 100ms; }
+    .delay-200 { transition-delay: 200ms; }
+    .delay-300 { transition-delay: 300ms; }
+    .delay-400 { transition-delay: 400ms; }
+    .delay-500 { transition-delay: 500ms; }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #000000;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .soft-divider {
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0) 100%);
+    }
+  </style>
+</head>
+<body class="bg-black text-white selection:bg-white selection:text-black">
+
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+
+  <canvas id="snow-canvas"></canvas>
+
+  <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
+    <div class="mx-auto max-w-7xl px-6 sm:px-10 pt-5">
+      <nav class="glass-panel rounded-2xl px-6 py-4 flex items-center justify-between !transform-none">
+        <a href="#" class="interactive group flex items-center gap-3 focus:outline-none">
+          <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-60"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+          </span>
+          <span class="font-mono text-lg sm:text-xl font-semibold tracking-tight text-white group-hover:opacity-80 transition-opacity">
+            dashboard<span class="text-white/40">.rip</span>
+          </span>
+        </a>
+
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium text-neutral-400">
+          <a href="#status" class="interactive hover:text-white transition-colors duration-300">Status</a>
+          <a href="#features" class="interactive hover:text-white transition-colors duration-300">Features</a>
+          <a href="#preview" class="interactive hover:text-white transition-colors duration-300">System</a>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button onclick="openModal()" class="interactive rounded-xl bg-white/10 hover:bg-white hover:text-black text-white border border-white/15 px-4 py-2 text-xs sm:text-sm font-medium transition-all duration-300 backdrop-blur-md">
+            Get Access
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <section id="status" class="relative min-h-screen flex flex-col items-center justify-center px-6 pt-32 pb-20 overflow-hidden">
+      <div class="ambient-glow top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+
+      <div class="max-w-4xl mx-auto text-center relative z-10">
+        <div class="reveal inline-flex items-center gap-2.5 rounded-full glass-panel px-4 py-1.5 mb-8 !transform-none">
+          <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+          <span class="font-mono text-xs uppercase tracking-[0.2em] text-neutral-300">
+            v1.0 Kernel Build
+          </span>
+        </div>
+
+        <h1 class="reveal delay-100 text-5xl sm:text-7xl md:text-8xl font-extrabold tracking-tight leading-[1.05] text-gradient-white mb-10">
+          One Step Ahead<br />of The Game
+        </h1>
+
+        <p class="reveal delay-200 max-w-xl mx-auto text-base sm:text-lg text-neutral-400 font-light leading-relaxed mb-12">
+          Built for low-overhead execution, responsive control, and clean visibility across every match.
+        </p>
+
+        <div class="reveal delay-300 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 max-w-2xl mx-auto mb-14">
+          
+          <div class="interactive glass-panel w-full sm:w-auto flex-1 rounded-2xl p-5 flex items-center justify-between gap-4 text-left">
+            <div class="flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                </svg>
+              </div>
+              <div>
+                <div class="text-xs font-mono uppercase tracking-wider text-neutral-400">Anti-Cheat</div>
+                <div class="text-base font-semibold text-white">Easy Anti-Cheat</div>
+              </div>
+            </div>
+            <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-white/10 text-white border border-white/15">
+              BYPASSED
+            </span>
+          </div>
+
+          <div class="interactive glass-panel w-full sm:w-auto flex-1 rounded-2xl p-5 flex items-center justify-between gap-4 text-left">
+            <div class="flex items-center gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+                </svg>
+              </div>
+              <div>
+                <div class="text-xs font-mono uppercase tracking-wider text-neutral-400">Security Status</div>
+                <div class="text-base font-semibold text-white">Undetected</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 font-mono text-xs px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-400/25">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span>SAFE</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="reveal delay-400 flex flex-wrap items-center justify-center gap-4">
+          <a href="#features" class="interactive rounded-2xl bg-white text-black hover:bg-neutral-200 px-8 py-4 text-sm font-semibold tracking-wide transition-all duration-300 shadow-[0_0_40px_rgba(255,255,255,0.25)]">
+            Explore Features
+          </a>
+          <button onclick="openModal()" class="interactive rounded-2xl glass-panel px-8 py-4 text-sm font-medium text-white hover:text-white !transform-none">
+            Download Client
+          </button>
+        </div>
+      </div>
+
+      <div class="reveal delay-500 absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50">
+        <span class="font-mono text-[10px] uppercase tracking-[0.25em] text-neutral-400">Scroll</span>
+        <div class="w-[1px] h-10 bg-gradient-to-b from-white to-transparent"></div>
+      </div>
+    </section>
+
+    <div class="soft-divider max-w-6xl mx-auto"></div>
+
+    <section id="features" class="relative py-28 sm:py-36 px-6">
+      <div class="ambient-glow top-1/2 right-0 translate-x-1/3 -translate-y-1/2 opacity-60"></div>
+
+      <div class="max-w-7xl mx-auto relative z-10">
+        <div class="text-center max-w-2xl mx-auto mb-20">
+          <span class="reveal font-mono text-xs uppercase tracking-[0.25em] text-neutral-400 block mb-3">
+            CORE MODULES
+          </span>
+          <h2 class="reveal delay-100 text-3xl sm:text-5xl font-bold tracking-tight text-gradient-white mb-5">
+            Core Control Modules
+          </h2>
+          <p class="reveal delay-200 text-neutral-400 text-sm sm:text-base font-light leading-relaxed">
+            Modular tools tuned for fast response times, clean overlays, and reliable configuration.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+
+          <div class="reveal interactive glass-panel rounded-3xl p-8 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-all duration-500">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <line x1="12" y1="2" x2="12" y2="5"></line>
+                    <line x1="12" y1="19" x2="12" y2="22"></line>
+                    <line x1="2" y1="12" x2="5" y2="12"></line>
+                    <line x1="19" y1="12" x2="22" y2="12"></line>
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-neutral-500 group-hover:text-neutral-300 transition-colors">01 // OFFENSIVE</span>
+              </div>
+              <h3 class="text-xl font-semibold text-white mb-3 tracking-tight">Ragebot</h3>
+              <p class="text-sm text-neutral-400 leading-relaxed font-light">
+                Multi-point hitbox scanning, autowall penetration checks, and instant target switching with configurable priority rules.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-neutral-500">
+              <span>Multi-Point Scan</span>
+              <span class="text-white/70">0ms Delay</span>
+            </div>
+          </div>
+
+          <div class="reveal delay-100 interactive glass-panel rounded-3xl p-8 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-all duration-500">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-neutral-500 group-hover:text-neutral-300 transition-colors">02 // STEALTH</span>
+              </div>
+              <h3 class="text-xl font-semibold text-white mb-3 tracking-tight">Legitbot</h3>
+              <p class="text-sm text-neutral-400 leading-relaxed font-light">
+                Bezier curve smoothing, adjustable FOV zones, and smooth recoil compensation for subtle, consistent aim assist.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-neutral-500">
+              <span>Humanized Curve</span>
+              <span class="text-white/70">Dynamic FOV</span>
+            </div>
+          </div>
+
+          <div class="reveal delay-200 interactive glass-panel rounded-3xl p-8 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-all duration-500">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75H6A2.25 2.25 0 003.75 6v1.5M16.5 3.75H18A2.25 2.25 0 0120.25 6v1.5m0 9V18A2.25 2.25 0 0118 20.25h-1.5m-9 0H6A2.25 2.25 0 013.75 18v-1.5M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-neutral-500 group-hover:text-neutral-300 transition-colors">03 // BALLISTICS</span>
+              </div>
+              <h3 class="text-xl font-semibold text-white mb-3 tracking-tight">Nospread</h3>
+              <p class="text-sm text-neutral-400 leading-relaxed font-light">
+                Eliminates weapon spread and bullet deviation so shots track accurately while moving or engaging at long range.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-neutral-500">
+              <span>Zero Deviation</span>
+              <span class="text-white/70">100% Accuracy</span>
+            </div>
+          </div>
+
+          <div class="reveal interactive glass-panel rounded-3xl p-8 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-all duration-500">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-neutral-500 group-hover:text-neutral-300 transition-colors">04 // RECON</span>
+              </div>
+              <h3 class="text-xl font-semibold text-white mb-3 tracking-tight">Debug Cam</h3>
+              <p class="text-sm text-neutral-400 leading-relaxed font-light">
+                Detach the camera to inspect bases, map angles, and enemy positions without moving your character's body.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-neutral-500">
+              <span>Free-Roam View</span>
+              <span class="text-white/70">No-Clip Optic</span>
+            </div>
+          </div>
+
+          <div class="reveal delay-100 interactive glass-panel rounded-3xl p-8 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-all duration-500">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-neutral-500 group-hover:text-neutral-300 transition-colors">05 // VISUALS</span>
+              </div>
+              <h3 class="text-xl font-semibold text-white mb-3 tracking-tight">ESP</h3>
+              <p class="text-sm text-neutral-400 leading-relaxed font-light">
+                Clean overlays with skeletons, bounding boxes, health and armor bars, active weapon tags, and distance readouts.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-neutral-500">
+              <span>Skeleton & Box</span>
+              <span class="text-white/70">Stream Proof</span>
+            </div>
+          </div>
+
+          <div class="reveal delay-200 interactive glass-panel rounded-3xl p-8 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-all duration-500">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0l-3-3m3 3l3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-neutral-500 group-hover:text-neutral-300 transition-colors">06 // UTILITY</span>
+              </div>
+              <h3 class="text-xl font-semibold text-white mb-3 tracking-tight">Fast Loot</h3>
+              <p class="text-sm text-neutral-400 leading-relaxed font-light">
+                Pull items from crates and bodies rapidly with whitelist/blacklist filters to grab high-value gear first.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-neutral-500">
+              <span>Instant Transfer</span>
+              <span class="text-white/70">Smart Filter</span>
+            </div>
+          </div>
+
+          <div class="reveal interactive glass-panel rounded-3xl p-8 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-all duration-500">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-neutral-500 group-hover:text-neutral-300 transition-colors">07 // MOVEMENT</span>
+              </div>
+              <h3 class="text-xl font-semibold text-white mb-3 tracking-tight">Omni Sprint</h3>
+              <p class="text-sm text-neutral-400 leading-relaxed font-light">
+                Full 360-degree sprint direction and instant strafe transitions without directional lock or stamina hiccups.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-neutral-500">
+              <span>360° Direction</span>
+              <span class="text-white/70">Zero Lock</span>
+            </div>
+          </div>
+
+          <div class="reveal delay-100 interactive glass-panel rounded-3xl p-8 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-all duration-500">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-neutral-500 group-hover:text-neutral-300 transition-colors">08 // AWARENESS</span>
+              </div>
+              <h3 class="text-xl font-semibold text-white mb-3 tracking-tight">Radar & Alerts</h3>
+              <p class="text-sm text-neutral-400 leading-relaxed font-light">
+                Live minimap radar, off-screen threat arrows, and proximity alerts for nearby players, vehicles, and traps.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-neutral-500">
+              <span>Live Minimap</span>
+              <span class="text-white/70">Threat Ping</span>
+            </div>
+          </div>
+
+          <div class="reveal delay-200 interactive glass-panel rounded-3xl p-8 flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-all duration-500">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[11px] text-neutral-500 group-hover:text-neutral-300 transition-colors">09 // PROFILES</span>
+              </div>
+              <h3 class="text-xl font-semibold text-white mb-3 tracking-tight">Cloud Configs</h3>
+              <p class="text-sm text-neutral-400 leading-relaxed font-light">
+                Save, load, and switch weapon and playstyle presets on the fly with instant keybind hot-swapping.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs font-mono text-neutral-500">
+              <span>Instant Presets</span>
+              <span class="text-white/70">Hotkey Sync</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <div class="soft-divider max-w-6xl mx-auto"></div>
+
+    <section id="preview" class="relative py-28 px-6">
+      <div class="max-w-5xl mx-auto">
+        <div class="reveal glass-panel rounded-[2rem] p-8 sm:p-14 relative overflow-hidden !transform-none">
+          <div class="absolute -top-24 -right-24 w-80 h-80 bg-white/5 rounded-full blur-3xl pointer-events-none"></div>
+          
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center relative z-10">
+            <div>
+              <span class="font-mono text-xs uppercase tracking-[0.2em] text-neutral-400 block mb-3">
+                KERNEL DRIVER // RING-0
+              </span>
+              <h3 class="text-2xl sm:text-4xl font-bold text-white tracking-tight mb-4">
+                Low Footprint. High Frame Rate.
+              </h3>
+              <p class="text-neutral-400 text-sm sm:text-base font-light leading-relaxed mb-8">
+                dashboard.rip runs at kernel level with minimal CPU overhead so your frame rates stay steady and overlays remain hidden from capture tools.
+              </p>
+              
+              <div class="grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
+                <div>
+                  <div class="font-mono text-xl sm:text-2xl font-bold text-white">0.1%</div>
+                  <div class="text-xs text-neutral-500 mt-1">CPU Usage</div>
+                </div>
+                <div>
+                  <div class="font-mono text-xl sm:text-2xl font-bold text-white">100%</div>
+                  <div class="text-xs text-neutral-500 mt-1">Stream-Proof</div>
+                </div>
+                <div>
+                  <div class="font-mono text-xl sm:text-2xl font-bold text-white">24/7</div>
+                  <div class="text-xs text-neutral-500 mt-1">Active Status</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-black/70 border border-white/10 p-6 font-mono text-xs leading-relaxed shadow-2xl">
+              <div class="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-white/30"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-white/30"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-white/30"></span>
+                </div>
+                <span class="text-neutral-500">loader.exe — dashboard.rip</span>
+              </div>
+              <div class="space-y-2.5 text-neutral-300">
+                <div class="flex justify-between">
+                  <span class="text-neutral-500">[00:01] Initializing kernel bridge...</span>
+                  <span class="text-white">OK</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-neutral-500">[00:02] Easy Anti-Cheat heartbeat...</span>
+                  <span class="text-white">BYPASSED</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-neutral-500">[00:03] Signature status check...</span>
+                  <span class="text-emerald-400">UNDETECTED</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-neutral-500">[00:04] Loading Ragebot / Legitbot...</span>
+                  <span class="text-white">READY</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-neutral-500">[00:05] Loading ESP / Debug Cam...</span>
+                  <span class="text-white">READY</span>
+                </div>
+                <div class="pt-3 text-white/80 flex items-center gap-2">
+                  <span class="animate-pulse">_</span>
+                  <span>one step ahead of the game.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="relative z-10 border-t border-white/5 py-12 px-6 mt-10">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <span class="w-2 h-2 rounded-full bg-white"></span>
+        <span class="font-mono text-sm font-semibold text-white">dashboard.rip</span>
+      </div>
+      <p class="text-xs text-neutral-500 font-light text-center">
+        © 2026 dashboard.rip — All rights reserved. One step ahead of the game.
+      </p>
+      <div class="flex items-center gap-6 text-xs font-mono text-neutral-400">
+        <a href="#status" class="interactive hover:text-white transition-colors">Status</a>
+        <a href="#features" class="interactive hover:text-white transition-colors">Modules</a>
+        <button onclick="openModal()" class="interactive hover:text-white transition-colors">Discord</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="access-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-6 bg-black/80 backdrop-blur-xl transition-opacity duration-300 opacity-0">
+    <div class="glass-panel max-w-md w-full rounded-3xl p-8 relative !transform-none border border-white/15">
+      <button onclick="closeModal()" class="interactive absolute top-6 right-6 text-neutral-400 hover:text-white transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="font-mono text-xs uppercase tracking-widest text-neutral-400 mb-2">dashboard.rip</div>
+      <h4 class="text-2xl font-bold text-white mb-2">Access Key</h4>
+      <p class="text-sm text-neutral-400 font-light mb-6">
+        Get started immediately with instant delivery and automated HWID resets.
+      </p>
+
+      <div class="space-y-3 mb-6">
+        <div class="interactive rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 p-4 flex items-center justify-between transition-all">
+          <div>
+            <div class="text-sm font-semibold text-white">Weekly Access</div>
+            <div class="text-xs text-neutral-400">All Modules + EAC Bypass</div>
+          </div>
+          <span class="font-mono text-sm font-bold text-white">$0</span>
+        </div>
+        <div class="interactive rounded-2xl bg-white/10 hover:bg-white/15 border border-white/25 p-4 flex items-center justify-between transition-all">
+          <div>
+            <div class="text-sm font-semibold text-white">Monthly Access <span class="ml-2 text-[10px] font-mono bg-white text-black px-2 py-0.5 rounded-full">POPULAR</span></div>
+            <div class="text-xs text-neutral-300">All Modules + Priority Support</div>
+          </div>
+          <span class="font-mono text-sm font-bold text-white">$0</span>
+        </div>
+      </div>
+
+      <button onclick="copyInvite()" id="invite-btn" class="interactive w-full rounded-2xl bg-white text-black hover:bg-neutral-200 py-3.5 text-sm font-semibold transition-all">
+        Copy Discord Invite
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function initSnow() {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let width, height;
+      let snowflakes = [];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+
+      const flakeCount = Math.min(Math.floor(window.innerWidth / 16), 85);
+
+      class Snowflake {
+        constructor() {
+          this.reset(true);
+        }
+
+        reset(initial = false) {
+          this.x = Math.random() * width;
+          this.y = initial ? Math.random() * height : -10;
+          this.radius = Math.random() * 1.8 + 0.6;
+          this.speedY = Math.random() * 0.55 + 0.2;
+          this.speedX = (Math.random() - 0.5) * 0.35;
+          this.opacity = Math.random() * 0.45 + 0.1;
+          this.wobble = Math.random() * Math.PI * 2;
+          this.wobbleSpeed = Math.random() * 0.015 + 0.005;
+        }
+
+        update() {
+          this.wobble += this.wobbleSpeed;
+          this.y += this.speedY;
+          this.x += this.speedX + Math.sin(this.wobble) * 0.2;
+
+          if (this.y > height + 10) {
+            this.reset();
+          }
+          if (this.x > width + 10) this.x = -10;
+          if (this.x < -10) this.x = width + 10;
+        }
+
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+          ctx.fill();
+        }
+      }
+
+      for (let i = 0; i < flakeCount; i++) {
+        snowflakes.push(new Snowflake());
+      }
+
+      function animateSnow() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < snowflakes.length; i++) {
+          snowflakes[i].update();
+          snowflakes[i].draw();
+        }
+        requestAnimationFrame(animateSnow);
+      }
+
+      animateSnow();
+    })();
+
+    (function initCustomCursor() {
+      const dot = document.getElementById('cursor-dot');
+      const ring = document.getElementById('cursor-ring');
+      
+      if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) return;
+
+      let mouseX = window.innerWidth / 2;
+      let mouseY = window.innerHeight / 2;
+      let ringX = mouseX;
+      let ringY = mouseY;
+
+      document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        dot.style.left = `${mouseX}px`;
+        dot.style.top = `${mouseY}px`;
+      });
+
+      function animateRing() {
+        ringX += (mouseX - ringX) * 0.16;
+        ringY += (mouseY - ringY) * 0.16;
+        ring.style.left = `${ringX}px`;
+        ring.style.top = `${ringY}px`;
+        requestAnimationFrame(animateRing);
+      }
+      animateRing();
+
+      const interactiveElements = document.querySelectorAll('a, button, .interactive');
+      interactiveElements.forEach((el) => {
+        el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+        el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+      });
+    })();
+
+    (function initScrollReveal() {
+      const reveals = document.querySelectorAll('.reveal');
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+          }
+        });
+      }, {
+        threshold: 0.12,
+        rootMargin: '0px 0px -40px 0px'
+      });
+
+      reveals.forEach((el) => observer.observe(el));
+    })();
+
+    const modal = document.getElementById('access-modal');
+
+    function openModal() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      requestAnimationFrame(() => {
+        modal.classList.remove('opacity-0');
+        modal.classList.add('opacity-100');
+      });
+    }
+
+    function closeModal() {
+      modal.classList.remove('opacity-100');
+      modal.classList.add('opacity-0');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 300);
+    }
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    function copyInvite() {
+      const btn = document.getElementById('invite-btn');
+      const tempInput = document.createElement('input');
+      tempInput.value = 'd1scord.gg/testbuild';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      const originalText = btn.innerText;
+      btn.innerText = 'Copied: discord.gg/dashboardrip';
+      setTimeout(() => {
+        btn.innerText = originalText;
+      }, 2200);
+    }
+  </script>
+</body>
+</html>
